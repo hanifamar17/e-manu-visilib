@@ -12,5 +12,5 @@
 @if ($href)
   <a href="{{ $href }}" {{ $attributes->merge(['class' => $cls]) }}>{{ $slot }}</a>
 @else
-  <button type="{{ $type }}" {{ $attributes->merge(['class' => $cls]) }}>{{ $slot }}</button>
+  <button type="{{ $type }}" {{ $attributes->merge(['class' => $cls]) }}><span class="vl-spin" aria-hidden="true"></span>{{ $slot }}</button>
 @endif

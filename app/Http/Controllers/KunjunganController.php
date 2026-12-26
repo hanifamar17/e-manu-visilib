@@ -30,18 +30,32 @@ class KunjunganController extends Controller
     {
         $d = $r->validate([
             'jenis' => 'required|in:kode,tamu',
-            'waktu' => 'required|date',
+            'tanggal' => 'required|date_format:Y-m-d',
+            'jam' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'kode' => 'required_if:jenis,kode|nullable|max:20',
             'nama' => 'required_if:jenis,tamu|nullable|max:150',
             'keterangan' => 'nullable|max:150',
         ], Pesan::semua(), Pesan::atribut());
-        $waktu = Carbon::parse($d['waktu']);
+        $waktu = Carbon::createFromFormat('Y-m-d H:i', $d['tanggal'].' '.$d['jam']);
+
+        // "Simpan" -> kembali ke daftar. "Simpan & tambah lagi" -> tetap di form,
+        // jenis/tanggal/jam tetap terisi (asal instansi juga untuk tamu), ID/nama dikosongkan.
+        $selesai = function (string $pesan) use ($r, $d) {
+            if (! $r->boolean('lagi')) {
+                return redirect()->route('admin.kunjungan.index')->with('status', $pesan);
+            }
+            $tetap = $r->only(['jenis', 'tanggal', 'jam']);
+            if ($d['jenis'] === 'tamu') {
+                $tetap += $r->only('keterangan');
+            }
+            return redirect()->route('admin.kunjungan.create')->withInput($tetap)->with('status', $pesan);
+        };
 
         if ($d['jenis'] === 'tamu') {
             $k = Kunjungan::dariIdentitas([
                 'tipe' => 'tamu', 'kode' => null, 'nama' => trim($d['nama']), 'keterangan' => $d['keterangan'] ?? null,
             ], $waktu, 'tamu');
-            return redirect()->route('admin.kunjungan.index')->with('status', "Tamu {$k->nama} dicatat.");
+            return $selesai("Tamu {$k->nama} dicatat.");
         }
 
         try {
@@ -56,7 +70,7 @@ class KunjunganController extends Controller
 
         $k = Kunjungan::dariIdentitas($o, $waktu, 'manual');
 
-        return redirect()->route('admin.kunjungan.index')->with('status', "Kunjungan {$k->nama} dicatat.");
+        return $selesai("Kunjungan {$k->nama} dicatat.");
     }
 
     public function edit(Kunjungan $kunjungan)
@@ -66,13 +80,13 @@ class KunjunganController extends Controller
 
     public function update(Request $r, Kunjungan $kunjungan)
     {
-        $rules = ['waktu' => 'required|date'];
+        $rules = ['tanggal' => 'required|date_format:Y-m-d', 'jam' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/']];
         if ($kunjungan->sumber === 'tamu') { // hanya tamu yang namanya diketik petugas
             $rules += ['nama' => 'required|max:150', 'keterangan' => 'nullable|max:150'];
         }
         $d = $r->validate($rules, Pesan::semua(), Pesan::atribut());
 
-        $kunjungan->waktu_kunjungan = Carbon::parse($d['waktu']);
+        $kunjungan->waktu_kunjungan = Carbon::createFromFormat('Y-m-d H:i', $d['tanggal'].' '.$d['jam']);
         if ($kunjungan->sumber === 'tamu') {
             $kunjungan->nama = trim($d['nama']);
             $kunjungan->keterangan = $d['keterangan'] ?? null;

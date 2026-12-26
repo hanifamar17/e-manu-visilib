@@ -15,6 +15,7 @@ class Pesan
             'exists' => ':attribute tidak ditemukan.',
             'in' => ':attribute tidak valid.',
             'date' => ':attribute bukan tanggal yang valid.',
+            'date_format' => 'Format :attribute tidak valid.',
             'regex' => 'Format :attribute tidak valid.',
             'email' => 'Format :attribute tidak valid.',
             'min' => ':attribute minimal :min karakter.',
@@ -25,7 +26,7 @@ class Pesan
     {
         return [
             'kode' => 'Kode', 'nama' => 'Nama', 'tipe' => 'Status', 'keterangan' => 'Keterangan',
-            'waktu' => 'Waktu', 'dari' => 'Tanggal mulai', 'sampai' => 'Tanggal akhir',
+            'waktu' => 'Waktu', 'tanggal' => 'Tanggal', 'jam' => 'Jam', 'dari' => 'Tanggal mulai', 'sampai' => 'Tanggal akhir',
             'jenis' => 'Jenis rentang', 'bulan' => 'Bulan', 'tahun_ajaran' => 'Tahun ajaran',
             'semester' => 'Semester', 'email' => 'Email', 'password' => 'Kata sandi',
         ];

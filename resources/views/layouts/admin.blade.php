@@ -11,6 +11,15 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   <link rel="stylesheet" href="{{ asset('css/output.css') }}">
+  <link rel="stylesheet" href="{{ asset('vendor/notyf/notyf.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('vendor/notyf/notyf-emanu.css') }}">
+  <script src="{{ asset('vendor/notyf/notyf.min.js') }}" defer></script>
+  <script src="{{ asset('vendor/notyf/notyf-emanu.js') }}" defer></script>
+  <style>
+    @keyframes vl-spin{to{transform:rotate(360deg)}}
+    .vl-spin{display:none;flex:none;width:.9em;height:.9em;border:2px solid currentColor;border-right-color:transparent;border-radius:9999px;animation:vl-spin .7s linear infinite}
+    [aria-busy="true"]>.vl-spin{display:inline-block}
+  </style>
 </head>
 <body class="font-sans antialiased">
 @php
@@ -123,14 +132,18 @@
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
-  // anti klik ganda
+  // anti klik ganda: hanya tombol yang diklik yang berputar, tombol submit lain dipudarkan
   document.querySelectorAll('form[data-lock]').forEach(f => f.addEventListener('submit', e => {
     if (f.dataset.busy) { e.preventDefault(); return; }
     f.dataset.busy = '1';
-    f.querySelectorAll('[type=submit]').forEach(b => b.setAttribute('aria-busy', 'true'));
+    f.querySelectorAll('[type=submit]').forEach(b => {
+      if (!e.submitter || b === e.submitter) b.setAttribute('aria-busy', 'true');
+      else b.classList.add('opacity-60');
+    });
   }));
   window.addEventListener('pageshow', () => document.querySelectorAll('form[data-lock]').forEach(f => {
-    delete f.dataset.busy; f.querySelectorAll('[type=submit]').forEach(b => b.removeAttribute('aria-busy'));
+    delete f.dataset.busy;
+    f.querySelectorAll('[type=submit]').forEach(b => { b.removeAttribute('aria-busy'); b.classList.remove('opacity-60'); });
   }));
 
   // dialog hapus

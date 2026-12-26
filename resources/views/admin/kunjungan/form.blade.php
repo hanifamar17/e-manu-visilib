@@ -36,10 +36,16 @@
     <x-field label="Asal / instansi" name="keterangan" :value="$k->keterangan" maxlength="150" />
   @endif
 
-  <x-field label="Waktu kunjungan" name="waktu" type="datetime-local" :value="$k->waktu_kunjungan?->format('Y-m-d\TH:i')" required />
+  <div class="grid grid-cols-2 gap-x-5">
+    <x-field label="Tanggal" name="tanggal" type="date" :value="$k->waktu_kunjungan?->format('Y-m-d')" required />
+    <x-field label="Jam (24 jam)" name="jam" :value="$k->waktu_kunjungan?->format('H:i')" required maxlength="5" inputmode="numeric" placeholder="13:30" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Format JJ:MM, contoh 13:30" />
+  </div>
 
   <div class="flex gap-2 mt-2">
     <x-btn type="submit" v="dark">Simpan</x-btn>
+    @unless ($k->exists)
+      <x-btn type="submit" name="lagi" value="1">Simpan &amp; tambah lagi</x-btn>
+    @endunless
     <x-btn :href="route('admin.kunjungan.index')">Batal</x-btn>
   </div>
 </form>
@@ -55,7 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
     el.classList.toggle('hidden', !tampil);
     el.querySelectorAll('input').forEach(i => i.disabled = !tampil);
   });
-  jenis.addEventListener('change', atur); atur();
+  const fokus = () => document.querySelector('[data-grup]:not(.hidden) input')?.focus();
+  jenis.addEventListener('change', () => { atur(); fokus(); }); atur(); fokus();
 });
 </script>
 @endpush

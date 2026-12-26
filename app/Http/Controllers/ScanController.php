@@ -11,7 +11,18 @@ class ScanController extends Controller
 {
     public function form()
     {
-        return view('scan', ['hariIni' => $this->hariIni()]);
+        return view('scan', ['hariIni' => $this->hariIni(), 'terakhir' => $this->terakhir()]);
+    }
+
+    /** 5 kunjungan terakhir hari ini: hanya jam dan status, tanpa nama. */
+    private function terakhir(): array
+    {
+        $tipe = config('visilib.tipe');
+
+        return Kunjungan::filter(['dari' => today(), 'sampai' => today()])
+            ->orderByDesc('waktu_kunjungan')->limit(5)->get()
+            ->map(fn ($k) => ['jam' => $k->waktu_kunjungan->format('H:i'), 'status' => $tipe[$k->tipe] ?? $k->tipe])
+            ->all();
     }
 
     private function hariIni(): int
@@ -42,12 +53,12 @@ class ScanController extends Controller
             $ulang = Kunjungan::where('tipe', $o['tipe'])->where('kode', $o['kode'])
                 ->where('waktu_kunjungan', '>', now()->subMinutes($cd))->exists();
             if ($ulang) {
-                return response()->json(['success' => true, 'nama' => $o['nama'], 'ulang' => true, 'hari_ini' => $this->hariIni()]);
+                return response()->json(['success' => true, 'nama' => $o['nama'], 'ulang' => true, 'hari_ini' => $this->hariIni(), 'terakhir' => $this->terakhir()]);
             }
         }
 
         Kunjungan::dariIdentitas($o, now(), 'scan');
 
-        return response()->json(['success' => true, 'nama' => $o['nama'], 'ulang' => false, 'hari_ini' => $this->hariIni()]);
+        return response()->json(['success' => true, 'nama' => $o['nama'], 'ulang' => false, 'hari_ini' => $this->hariIni(), 'terakhir' => $this->terakhir()]);
     }
 }
